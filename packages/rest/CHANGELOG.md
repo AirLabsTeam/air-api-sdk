@@ -1,5 +1,13 @@
 # @air/api-rest
 
+## 0.13.1
+
+### Patch Changes
+
+- 064156d: Publish through npm trusted publishing (OIDC) instead of a long-lived npm token.
+- Updated dependencies [064156d]
+  - @air/api-core@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes

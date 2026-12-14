@@ -1,5 +1,11 @@
 # @air/api-core
 
+## 0.13.1
+
+### Patch Changes
+
+- 064156d: Publish through npm trusted publishing (OIDC) instead of a long-lived npm token.
+
 ## 0.13.0
 
 ## 0.12.0
