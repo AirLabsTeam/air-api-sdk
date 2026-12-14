@@ -511,11 +511,12 @@ await air.uploads.uploadFile(
   },
 );
 
-// With tags and custom fields
+// With tags, custom fields, and the original creation date
 await air.uploads.uploadFile(
   { filePath: "./doc.pdf" },
   {
     parentBoardId: "board-id",
+    recordedAt: "2024-03-01T12:00:00Z",
     tags: [{ id: "tag-id" }],
     customFields: [{ id: "cf-id", value: "some value" }],
   },

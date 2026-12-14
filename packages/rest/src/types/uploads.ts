@@ -75,6 +75,8 @@ export interface UploadFileParams {
 export interface UploadFileOptions {
   parentBoardId?: string;
   assetId?: string;
+  /** When the file was created, as an ISO 8601 date. The asset returns it as `coverVersion.fileCreatedAt`. */
+  recordedAt?: string;
   customFields?:
     | {
         id: string;

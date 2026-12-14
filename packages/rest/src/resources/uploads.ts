@@ -53,6 +53,7 @@ export class Uploads {
       ext: meta.ext,
       size: meta.size,
       mime: meta.mime,
+      recordedAt: options.recordedAt,
       parentBoardId: options.parentBoardId,
       assetId: options.assetId,
       customFields: options.customFields,
