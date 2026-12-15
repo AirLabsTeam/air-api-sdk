@@ -32,9 +32,8 @@ npm install @air/api-rest
 
 ## Documentation
 
-- [Air Developer Docs](https://developer.air.inc/) — API reference and guides
+- [Air Developer Docs](https://developer.air.inc/) — API reference and guides (source: [AirLabsTeam/api-docs](https://github.com/AirLabsTeam/api-docs))
 - [GitHub Repository](https://github.com/AirLabsTeam/air-api-sdk) — source code and examples
-- [Asset version response fields](../../docs/asset-version-response.md) — Readme/OpenAPI copy for `fileCreatedAt` and related timestamps
 
 ## License
 
