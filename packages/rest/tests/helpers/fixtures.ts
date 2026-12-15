@@ -70,7 +70,7 @@ export function makeAssetVersion(overrides: Partial<AssetVersion> = {}): AssetVe
     type: "image",
     createdAt: "2024-01-01T00:00:00.000Z",
     updatedAt: "2024-01-01T00:00:00.000Z",
-    fileCreatedAt: null,
+    fileCreatedAt: "2024-01-01T00:00:00.000Z",
     width: 1920,
     height: 1080,
     duration: undefined,

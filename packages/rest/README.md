@@ -32,7 +32,7 @@ npm install @air/api-rest
 
 ## Documentation
 
-- [Air Developer Docs](https://developer.air.inc/) — API reference and guides
+- [Air Developer Docs](https://developer.air.inc/) — API reference and guides (source: [AirLabsTeam/api-docs](https://github.com/AirLabsTeam/api-docs))
 - [GitHub Repository](https://github.com/AirLabsTeam/air-api-sdk) — source code and examples
 
 ## License
