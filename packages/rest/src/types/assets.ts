@@ -30,10 +30,7 @@ export interface AssetVersion {
   createdAt: string;
   /** ISO-8601 UTC when this version was last modified in Air. */
   updatedAt: string;
-  /**
-   * ISO-8601 UTC when the file was originally created (`recordedAt` / metadata).
-   * Omitted when unknown or when the stored value cannot be formatted on read.
-   */
+  /** ISO-8601 UTC when the source file was created, if known. */
   fileCreatedAt?: string;
   width: number | null;
   height: number | null;
