@@ -1,5 +1,12 @@
 # @air/api-rest
 
+## 0.13.2
+
+### Patch Changes
+
+- ae88cf1: Type `AssetVersion.fileCreatedAt` as optional to match the public API.
+  - @air/api-core@0.13.2
+
 ## 0.13.1
 
 ### Patch Changes

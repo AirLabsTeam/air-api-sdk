@@ -1,5 +1,13 @@
 # @air/api-sdk
 
+## 0.13.2
+
+### Patch Changes
+
+- Updated dependencies [ae88cf1]
+  - @air/api-rest@0.13.2
+  - @air/api-core@0.13.2
+
 ## 0.13.1
 
 ### Patch Changes
