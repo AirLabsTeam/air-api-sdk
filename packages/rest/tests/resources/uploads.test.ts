@@ -82,6 +82,30 @@ describe("Uploads", () => {
     expect(mockFetch.calls[1].init?.method).toBe("PUT");
   });
 
+  test("uploadFile sends recordedAt only when given", async () => {
+    const createResponse = {
+      assetId: "asset-1",
+      versionId: "v1",
+      uploadUrl: "https://s3.example.com/upload",
+    };
+    const mockFetch = createMockFetch([
+      { status: 201, body: createResponse },
+      { status: 200 },
+      { status: 201, body: createResponse },
+      { status: 200 },
+    ]);
+    const client = new AirApi(createClientOptions(mockFetch));
+    const file = { buffer: Buffer.from("hello"), fileName: "test", ext: "txt", mime: "text/plain" };
+
+    await client.uploads.uploadFile(file, { recordedAt: "2024-03-01T12:00:00Z" });
+    await client.uploads.uploadFile(file);
+
+    expect(JSON.parse(mockFetch.calls[0].init?.body as string).recordedAt).toBe(
+      "2024-03-01T12:00:00Z",
+    );
+    expect(JSON.parse(mockFetch.calls[2].init?.body as string)).not.toHaveProperty("recordedAt");
+  });
+
   test("uploadFile with filePath uses statSync for size (small upload)", async () => {
     const fs = await import("fs");
     const os = await import("os");
