@@ -659,10 +659,13 @@ All API errors extend `APIError` with `status`, `body`, and `headers` properties
 | 401    | `AuthenticationError` |
 | 403    | `PermissionError`     |
 | 404    | `NotFoundError`       |
+| 409    | `ConflictError`       |
 | 429    | `RateLimitError`      |
 | 500+   | `InternalServerError` |
 
 Network failures throw `ConnectionError`, and timeouts throw `TimeoutError`.
+
+Every `APIError` also has `type`, the error type from the response body (or `null`). Several conflicts share status 409, so check `type`. A 409 with `type` `MEMBER_CREDIT_LIMIT_REACHED` throws `MemberCreditLimitReachedError`, a `ConflictError` with `usedCredits`, `creditLimit` and `resetsAt`. It means the caller has used their whole credit budget for this cycle; don't retry requests that use credits before `resetsAt`.
 
 ```ts
 import { NotFoundError, RateLimitError, APIError } from "@air/api-sdk";
