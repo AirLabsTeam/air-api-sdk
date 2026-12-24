@@ -4,6 +4,7 @@ import {
   AuthenticationError,
   BadRequestError,
   NotFoundError,
+  OutOfCreditsError,
   PermissionError,
   RateLimitError,
   InternalServerError,
@@ -55,6 +56,54 @@ describe("APIError", () => {
     const error = await APIError.fromResponse(response);
     expect(error).toBeInstanceOf(RateLimitError);
     expect((error as RateLimitError).retryAfter).toBe(30);
+  });
+
+  test("fromResponse creates OutOfCreditsError for a 409 NO_MORE_CREDITS body", async () => {
+    const response = new Response(
+      JSON.stringify({
+        type: "NO_MORE_CREDITS",
+        message: "Workspace credits are exhausted",
+        statusCode: 409,
+        error: "Workspace credits are exhausted",
+      }),
+      {
+        status: 409,
+        headers: { "content-type": "application/json" },
+      },
+    );
+    const error = await APIError.fromResponse(response);
+    expect(error).toBeInstanceOf(OutOfCreditsError);
+    expect(error).toBeInstanceOf(APIError);
+    expect(error.status).toBe(409);
+    expect(error.message).toBe("Workspace credits are exhausted");
+    expect(error.name).toBe("OutOfCreditsError");
+    if (!(error instanceof OutOfCreditsError)) {
+      throw new Error("Expected OutOfCreditsError");
+    }
+    expect(error.type).toBe("NO_MORE_CREDITS");
+    expect(error.body).toEqual({
+      type: "NO_MORE_CREDITS",
+      message: "Workspace credits are exhausted",
+      statusCode: 409,
+      error: "Workspace credits are exhausted",
+    });
+  });
+
+  test("fromResponse leaves a different 409 as APIError", async () => {
+    const response = new Response(
+      JSON.stringify({
+        type: "FORM_ALREADY_EXISTS",
+        message: "A form already exists",
+        statusCode: 409,
+        error: "A form already exists",
+      }),
+      { status: 409, headers: { "content-type": "application/json" } },
+    );
+    const error = await APIError.fromResponse(response);
+    expect(error).toBeInstanceOf(APIError);
+    expect(error).not.toBeInstanceOf(OutOfCreditsError);
+    expect(error.status).toBe(409);
+    expect(error.message).toBe("A form already exists");
   });
 
   test("fromResponse creates InternalServerError for 500", async () => {

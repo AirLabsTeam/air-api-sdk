@@ -22,7 +22,7 @@ npm install @air/api-core
 
 - `AirClient` — HTTP client with automatic retries, timeouts, and header management
 - `PagePromise` / `CursorPage` — async-iterable pagination
-- Error classes — `APIError`, `BadRequestError`, `AuthenticationError`, `NotFoundError`, `RateLimitError`, `ConnectionError`, `TimeoutError`, etc.
+- Error classes — `APIError`, `BadRequestError`, `AuthenticationError`, `NotFoundError`, `OutOfCreditsError`, `RateLimitError`, `ConnectionError`, `TimeoutError`, etc.
 - Retry logic with exponential backoff for transient failures
 
 ## Documentation

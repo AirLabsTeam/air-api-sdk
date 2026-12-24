@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type {
   Library,
   LibraryCreateParams,
@@ -29,7 +30,8 @@ export class Libraries {
     });
   }
 
-  async create(params: LibraryCreateParams): Promise<Library> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async create(params: LibraryCreateParams): CreditChargingCall<Library> {
     return this.client.request<Library>({
       method: "POST",
       path: "/libraries",
@@ -37,7 +39,8 @@ export class Libraries {
     });
   }
 
-  async update(libraryId: string, params: LibraryUpdateParams): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async update(libraryId: string, params: LibraryUpdateParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/libraries/${libraryId}`,

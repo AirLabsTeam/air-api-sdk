@@ -143,7 +143,8 @@ await air.boards.setCustomField(board.id, "custom-field-id", { value: null }); /
 
 // Share links. A board has zero or one. `url` is the public share link.
 // Disabled links are included (`active: false`). The password is never returned.
-// A 409 Conflict means a link already exists, including a disabled one.
+// A 409 whose type is not NO_MORE_CREDITS means a link already exists,
+// including a disabled one. type NO_MORE_CREDITS is OutOfCreditsError.
 const { data: boardShareLinks } = await air.boards.listShareLinks(board.id);
 
 // Omitted settings follow the workspace Share Link Defaults. A parent board
@@ -175,6 +176,7 @@ await air.boards.updateShareLink(board.id, boardShareLink.id, {
 
 // Content collection forms. A board has zero or one. Creating the form
 // does not create its share link. A second form is 409 FORM_ALREADY_EXISTS.
+// A 409 with type NO_MORE_CREDITS is OutOfCreditsError, not that conflict.
 // `description` is omitted when it is null, and `null` clears it.
 // `type: "customField"` requires `customFieldId`. Sending `fields` replaces
 // the set. Omitting `fields` on create applies the workspace default, and
@@ -194,7 +196,8 @@ const { data: forms } = await air.boards.listForms(board.id);
 // `expiresAt: null` when the link does not expire. `url` uses `/d/<id>`.
 // List and create stay on the collection. Update and delete take the id
 // those calls return. A disabled link still counts as existing, so a second
-// create is 409. Delete removes the link. `active: false` disables it.
+// create is 409, unless the type is NO_MORE_CREDITS (OutOfCreditsError).
+// Delete removes the link. `active: false` disables it.
 // `allowDownload`, `comments`, and `customFields` come from the Content
 // Collection role. Sending them does not change that role. Password,
 // expiration, and requireAccount are stored on every plan.
@@ -341,15 +344,17 @@ const versionPinnedLink = await air.assets.createCdnLink("asset-id", {
 await air.assets.updateCdnLink("asset-id", evergreenLink.id, { active: false });
 await air.assets.updateCdnLink("asset-id", evergreenLink.id, { active: true });
 
-// If create returns a 409 Conflict, list existing CDN links to recover the URL.
+// If create returns a 409 whose type is not NO_MORE_CREDITS, list existing
+// CDN links to recover the URL. type NO_MORE_CREDITS is OutOfCreditsError.
 const existingLink = cdnLinks.find((link) => link.followsDefaultVersion);
 
 // Share links. `url` is the public share link, separate from CDN links.
 // An asset can have one link that follows the current version and one per pinned version.
 // Disabled links are included (`active: false`). The password is never returned.
 const shareLinks = await air.assets.listShareLinks("asset-id", { limit: 12 });
-// If create returns a 409 Conflict, that link already exists (including a
-// disabled one). Use the listed link, then update it.
+// If create returns a 409 whose type is not NO_MORE_CREDITS, that link
+// already exists (including a disabled one). Use the listed link, then
+// update it. type NO_MORE_CREDITS is OutOfCreditsError.
 const current = shareLinks.data.find((link) => link.followsDefaultVersion);
 
 // Exactly one of `followsDefaultVersion: true` or `versionId`. A pinned link
@@ -459,7 +464,8 @@ const reply = await air.discussions.createComment(created.id, { body: "Looks goo
 
 // Resolve, edit, and delete return an empty body.
 await air.discussions.update(created.id, { resolved: true });
-// Omitting mentions (or sending null) when the comment has them is 409.
+// Omitting mentions (or sending null) when the comment has them is a 409
+// whose type is not NO_MORE_CREDITS. type NO_MORE_CREDITS is OutOfCreditsError.
 // [] removes them.
 await air.discussions.updateComment(created.id, reply.id, {
   body: "Updated",
@@ -653,25 +659,30 @@ if (page.hasNextPage()) {
 
 All API errors extend `APIError` with `status`, `body`, and `headers` properties. Specific error classes are thrown based on HTTP status:
 
-| Status | Error class           |
-| ------ | --------------------- |
-| 400    | `BadRequestError`     |
-| 401    | `AuthenticationError` |
-| 403    | `PermissionError`     |
-| 404    | `NotFoundError`       |
-| 429    | `RateLimitError`      |
-| 500+   | `InternalServerError` |
+| Status                             | Error class           |
+| ---------------------------------- | --------------------- |
+| 400                                | `BadRequestError`     |
+| 401                                | `AuthenticationError` |
+| 403                                | `PermissionError`     |
+| 404                                | `NotFoundError`       |
+| 409 with `type: "NO_MORE_CREDITS"` | `OutOfCreditsError`   |
+| 429                                | `RateLimitError`      |
+| 500+                               | `InternalServerError` |
+
+A 409 with any other `type` stays `APIError`. That includes a link or form that already exists. `OutOfCreditsError` is the workspace credit cap: `message` is `"Workspace credits are exhausted"`. Credit-charging writes throw it, including uploads and imports. Their return type is `CreditChargingCall<T>`.
 
 Network failures throw `ConnectionError`, and timeouts throw `TimeoutError`.
 
 ```ts
-import { NotFoundError, RateLimitError, APIError } from "@air/api-sdk";
+import { NotFoundError, OutOfCreditsError, RateLimitError, APIError } from "@air/api-sdk";
 
 try {
-  await air.assets.get("non-existent-id");
+  await air.boards.create({ title: "New Board" });
 } catch (err) {
-  if (err instanceof NotFoundError) {
-    console.log("Asset not found");
+  if (err instanceof OutOfCreditsError) {
+    console.log(err.type, err.message);
+  } else if (err instanceof NotFoundError) {
+    console.log("Not found");
   } else if (err instanceof RateLimitError) {
     console.log(`Rate limited, retry after ${err.retryAfter}s`);
   } else if (err instanceof APIError) {

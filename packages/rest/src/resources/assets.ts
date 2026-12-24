@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type { Board } from "../types/boards";
 import type {
   AddVersionTagParams,
@@ -85,7 +86,14 @@ export class Assets {
     });
   }
 
-  async createCdnLink(assetId: string, params: AssetCdnLinkCreateParams): Promise<CdnLink> {
+  /**
+   * A 409 with any other `type` means the link already exists.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
+   */
+  async createCdnLink(
+    assetId: string,
+    params: AssetCdnLinkCreateParams,
+  ): CreditChargingCall<CdnLink> {
     return this.client.request<CdnLink>({
       method: "POST",
       path: encodePath`/assets/${assetId}/cdnLinks`,
@@ -93,11 +101,12 @@ export class Assets {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateCdnLink(
     assetId: string,
     cdnLinkId: string,
     params: AssetCdnLinkUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/assets/${assetId}/cdnLinks/${cdnLinkId}`,
@@ -105,11 +114,12 @@ export class Assets {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async setCustomField(
     assetId: string,
     customFieldId: string,
     params: SetCustomFieldParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PUT",
       path: encodePath`/assets/${assetId}/customfields/${customFieldId}`,
@@ -131,11 +141,12 @@ export class Assets {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateVersion(
     assetId: string,
     versionId: string,
     params: AssetVersionUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/assets/${assetId}/versions/${versionId}`,
@@ -153,11 +164,12 @@ export class Assets {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async addVersionTag(
     assetId: string,
     versionId: string,
     params: AddVersionTagParams,
-  ): Promise<AssetVersion> {
+  ): CreditChargingCall<AssetVersion> {
     return this.client.request<AssetVersion>({
       method: "POST",
       path: encodePath`/assets/${assetId}/versions/${versionId}/tags`,
@@ -165,7 +177,12 @@ export class Assets {
     });
   }
 
-  async removeVersionTag(assetId: string, versionId: string, tagId: string): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async removeVersionTag(
+    assetId: string,
+    versionId: string,
+    tagId: string,
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "DELETE",
       path: encodePath`/assets/${assetId}/versions/${versionId}/tags/${tagId}`,
@@ -187,10 +204,14 @@ export class Assets {
     );
   }
 
+  /**
+   * A 409 with any other `type` means that link already exists, including a disabled one.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
+   */
   async createShareLink(
     assetId: string,
     params: AssetShareLinkCreateParams,
-  ): Promise<AssetShareLink> {
+  ): CreditChargingCall<AssetShareLink> {
     return this.client.request<AssetShareLink>({
       method: "POST",
       path: encodePath`/assets/${assetId}/share-links`,
@@ -198,11 +219,12 @@ export class Assets {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateShareLink(
     assetId: string,
     shareLinkId: string,
     params: AssetShareLinkUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/assets/${assetId}/share-links/${shareLinkId}`,

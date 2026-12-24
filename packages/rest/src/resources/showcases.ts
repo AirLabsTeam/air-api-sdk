@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type {
   AddShowcaseAssetsParams,
   AddShowcaseBoardsParams,
@@ -68,8 +69,9 @@ export class Showcases {
    * the link. Create does not take items.
    *
    * Requires the `showcases.write` and `share_links.write` OAuth scopes.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async create(params: ShowcaseCreateParams): Promise<Showcase> {
+  async create(params: ShowcaseCreateParams): CreditChargingCall<Showcase> {
     return this.client.request<Showcase>({
       method: "POST",
       path: "/showcases",
@@ -82,8 +84,9 @@ export class Showcases {
    * change. Returns no body.
    *
    * Requires the `showcases.write` OAuth scope.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async update(showcaseId: string, params: ShowcaseUpdateParams): Promise<void> {
+  async update(showcaseId: string, params: ShowcaseUpdateParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/showcases/${showcaseId}`,
@@ -97,12 +100,13 @@ export class Showcases {
    * Returns no body.
    *
    * Requires the `share_links.write` and `showcases.read` OAuth scopes.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
   async updateShareLink(
     showcaseId: string,
     shareLinkId: string,
     params: ShowcaseShareLinkUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/showcases/${showcaseId}/share-links/${shareLinkId}`,
@@ -115,8 +119,9 @@ export class Showcases {
    * body. List them with `assets.list({ showcaseId })`.
    *
    * Requires the `showcases.write` and `assets.read` OAuth scopes.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async addAssets(showcaseId: string, params: AddShowcaseAssetsParams): Promise<void> {
+  async addAssets(showcaseId: string, params: AddShowcaseAssetsParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "POST",
       path: encodePath`/showcases/${showcaseId}/assets`,
@@ -129,8 +134,9 @@ export class Showcases {
    * Removing an asset that is not in the showcase succeeds. Returns no body.
    *
    * Requires the `showcases.write` OAuth scope.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async removeAsset(showcaseId: string, assetId: string): Promise<void> {
+  async removeAsset(showcaseId: string, assetId: string): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "DELETE",
       path: encodePath`/showcases/${showcaseId}/assets/${assetId}`,
@@ -142,8 +148,9 @@ export class Showcases {
    * body. List them with `boards.list({ showcaseId })`.
    *
    * Requires the `showcases.write` and `boards.read` OAuth scopes.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async addBoards(showcaseId: string, params: AddShowcaseBoardsParams): Promise<void> {
+  async addBoards(showcaseId: string, params: AddShowcaseBoardsParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "POST",
       path: encodePath`/showcases/${showcaseId}/boards`,
@@ -156,8 +163,9 @@ export class Showcases {
    * Removing a board that is not in the showcase succeeds. Returns no body.
    *
    * Requires the `showcases.write` OAuth scope.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
    */
-  async removeBoard(showcaseId: string, boardId: string): Promise<void> {
+  async removeBoard(showcaseId: string, boardId: string): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "DELETE",
       path: encodePath`/showcases/${showcaseId}/boards/${boardId}`,

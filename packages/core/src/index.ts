@@ -8,9 +8,11 @@ export {
   InternalServerError,
   InvalidRequestPathError,
   NotFoundError,
+  OutOfCreditsError,
   PermissionError,
   RateLimitError,
   TimeoutError,
+  type OutOfCreditsErrorBody,
 } from "./errors";
 
 export { CursorPage, PagePromise } from "./pagination";

@@ -1,5 +1,7 @@
 export { AirApi, type AirApiOptions } from "./api";
 
+export { type CreditChargingCall } from "./credit-charging-call";
+
 // Re-export core for convenience
 export {
   AirBase,
@@ -11,9 +13,11 @@ export {
   InternalServerError,
   InvalidRequestPathError,
   NotFoundError,
+  OutOfCreditsError,
   PermissionError,
   RateLimitError,
   TimeoutError,
+  type OutOfCreditsErrorBody,
   CursorPage,
   PagePromise,
   encodePath,

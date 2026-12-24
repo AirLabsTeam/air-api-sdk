@@ -6,6 +6,7 @@ import {
   AuthenticationError,
   ConnectionError,
   NotFoundError,
+  OutOfCreditsError,
   RateLimitError,
   InternalServerError,
   TimeoutError,
@@ -25,6 +26,20 @@ describe("isRetryableError", () => {
   test("retries on 502", () => {
     const err = new APIError(502, {}, "bad gateway", new Headers());
     expect(isRetryableError(err)).toBe(true);
+  });
+
+  test("does not retry on 409 out of credits", () => {
+    const err = new OutOfCreditsError(
+      409,
+      {
+        type: "NO_MORE_CREDITS",
+        message: "Workspace credits are exhausted",
+        statusCode: 409,
+      },
+      "Workspace credits are exhausted",
+      new Headers(),
+    );
+    expect(isRetryableError(err, "POST")).toBe(false);
   });
 
   test("does not retry on 400", () => {

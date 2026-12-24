@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type { Tag, TagCreateParams, TagListParams, TagUpdateParams } from "../types/tags";
 
 export class Tags {
@@ -22,7 +23,8 @@ export class Tags {
     });
   }
 
-  async create(params: TagCreateParams): Promise<Tag> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async create(params: TagCreateParams): CreditChargingCall<Tag> {
     return this.client.request<Tag>({
       method: "POST",
       path: "/tags",

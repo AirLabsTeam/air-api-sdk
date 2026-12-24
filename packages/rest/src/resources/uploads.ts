@@ -1,4 +1,5 @@
 import type { AirBase } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type {
   CompleteMultipartParams,
   FileMeta,
@@ -18,7 +19,8 @@ const DEFAULT_PART_SIZE = 100 * 1024 * 1024; // 100MB
 export class Uploads {
   constructor(private client: AirBase) {}
 
-  async create(params: UploadCreateParams): Promise<UploadCreateResponse> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async create(params: UploadCreateParams): CreditChargingCall<UploadCreateResponse> {
     return this.client.request<UploadCreateResponse>({
       method: "POST",
       path: "/uploads",
@@ -42,10 +44,11 @@ export class Uploads {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async uploadFile(
     params: UploadFileParams,
     options: UploadFileOptions = {},
-  ): Promise<UploadFileResponse> {
+  ): CreditChargingCall<UploadFileResponse> {
     const meta = await resolveFileMeta(params);
 
     const uploadResponse = await this.create({

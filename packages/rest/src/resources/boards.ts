@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type {
   AddBoardAssetsParams,
   AddGuestParams,
@@ -57,7 +58,8 @@ export class Boards {
     });
   }
 
-  async create(params: BoardCreateParams): Promise<Board> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async create(params: BoardCreateParams): CreditChargingCall<Board> {
     return this.client.request<Board>({
       method: "POST",
       path: "/boards",
@@ -65,7 +67,8 @@ export class Boards {
     });
   }
 
-  async update(boardId: string, params: BoardUpdateParams): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async update(boardId: string, params: BoardUpdateParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/boards/${boardId}`,
@@ -80,7 +83,8 @@ export class Boards {
     });
   }
 
-  async addAssets(boardId: string, params: AddBoardAssetsParams): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async addAssets(boardId: string, params: AddBoardAssetsParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "POST",
       path: encodePath`/boards/${boardId}/assets`,
@@ -88,18 +92,20 @@ export class Boards {
     });
   }
 
-  async removeAsset(boardId: string, assetId: string): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async removeAsset(boardId: string, assetId: string): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "DELETE",
       path: encodePath`/boards/${boardId}/assets/${assetId}`,
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async setCustomField(
     boardId: string,
     customFieldId: string,
     params: SetBoardCustomFieldParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PUT",
       path: encodePath`/boards/${boardId}/customFields/${customFieldId}`,
@@ -114,10 +120,14 @@ export class Boards {
     });
   }
 
+  /**
+   * A 409 with any other `type` means a link already exists, including a disabled one.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
+   */
   async createShareLink(
     boardId: string,
     params: BoardShareLinkCreateParams = {},
-  ): Promise<BoardShareLink> {
+  ): CreditChargingCall<BoardShareLink> {
     return this.client.request<BoardShareLink>({
       method: "POST",
       path: encodePath`/boards/${boardId}/share-links`,
@@ -125,11 +135,12 @@ export class Boards {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateShareLink(
     boardId: string,
     shareLinkId: string,
     params: BoardShareLinkUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/boards/${boardId}/share-links/${shareLinkId}`,
@@ -144,7 +155,11 @@ export class Boards {
     });
   }
 
-  async createForm(boardId: string, params: FormCreateParams): Promise<Form> {
+  /**
+   * A 409 with any other `type` is `FORM_ALREADY_EXISTS` when the board already has a form.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
+   */
+  async createForm(boardId: string, params: FormCreateParams): CreditChargingCall<Form> {
     return this.client.request<Form>({
       method: "POST",
       path: encodePath`/boards/${boardId}/forms`,
@@ -152,7 +167,12 @@ export class Boards {
     });
   }
 
-  async updateForm(boardId: string, formId: string, params: FormUpdateParams): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async updateForm(
+    boardId: string,
+    formId: string,
+    params: FormUpdateParams,
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/boards/${boardId}/forms/${formId}`,
@@ -167,11 +187,15 @@ export class Boards {
     });
   }
 
+  /**
+   * A 409 with any other `type` means a link already exists, including a disabled one.
+   * @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted")
+   */
   async createFormShareLink(
     boardId: string,
     formId: string,
     params: FormShareLinkCreateParams = {},
-  ): Promise<FormShareLink> {
+  ): CreditChargingCall<FormShareLink> {
     return this.client.request<FormShareLink>({
       method: "POST",
       path: encodePath`/boards/${boardId}/forms/${formId}/share-links`,
@@ -179,12 +203,13 @@ export class Boards {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateFormShareLink(
     boardId: string,
     formId: string,
     shareLinkId: string,
     params: FormShareLinkUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/boards/${boardId}/forms/${formId}/share-links/${shareLinkId}`,
@@ -192,7 +217,12 @@ export class Boards {
     });
   }
 
-  async deleteFormShareLink(boardId: string, formId: string, shareLinkId: string): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async deleteFormShareLink(
+    boardId: string,
+    formId: string,
+    shareLinkId: string,
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "DELETE",
       path: encodePath`/boards/${boardId}/forms/${formId}/share-links/${shareLinkId}`,

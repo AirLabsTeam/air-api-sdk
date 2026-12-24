@@ -27,6 +27,7 @@ npm install @air/api-rest
 - Asset CDN link helpers: `listCdnLinks`, `createCdnLink`, and `updateCdnLink`
 - Share links: `listShareLinks`, `createShareLink`, and `updateShareLink` on assets and boards
 - Forms on a board: `listForms`, `createForm`, `updateForm`, `listFormShareLinks`, `createFormShareLink`, `updateFormShareLink`, and `deleteFormShareLink`
+- `OutOfCreditsError` and `CreditChargingCall` on writes that spend action credits, including uploads and imports
 - Full TypeScript types for all API request/response shapes
 - `AirApi` client class that composes all resources
 

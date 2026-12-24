@@ -1,4 +1,5 @@
 import { encodePath, type AirBase, type PagePromise, type QueryParam } from "@air/api-core";
+import type { CreditChargingCall } from "../credit-charging-call";
 import type {
   CustomField,
   CustomFieldCreateParams,
@@ -30,7 +31,8 @@ export class CustomFields {
     });
   }
 
-  async create(params: CustomFieldCreateParams): Promise<CustomField> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async create(params: CustomFieldCreateParams): CreditChargingCall<CustomField> {
     return this.client.request<CustomField>({
       method: "POST",
       path: "/customfields",
@@ -38,7 +40,8 @@ export class CustomFields {
     });
   }
 
-  async update(customFieldId: string, params: CustomFieldUpdateParams): Promise<void> {
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
+  async update(customFieldId: string, params: CustomFieldUpdateParams): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/customfields/${customFieldId}`,
@@ -53,10 +56,11 @@ export class CustomFields {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async createValue(
     customFieldId: string,
     params: CustomFieldValueCreateParams,
-  ): Promise<CustomFieldValue> {
+  ): CreditChargingCall<CustomFieldValue> {
     return this.client.request<CustomFieldValue>({
       method: "POST",
       path: encodePath`/customfields/${customFieldId}/values`,
@@ -64,11 +68,12 @@ export class CustomFields {
     });
   }
 
+  /** @throws {import("@air/api-core").OutOfCreditsError} when the workspace is out of credits (409, type `NO_MORE_CREDITS`, message "Workspace credits are exhausted") */
   async updateValue(
     customFieldId: string,
     valueId: string,
     params: CustomFieldValueUpdateParams,
-  ): Promise<void> {
+  ): CreditChargingCall<void> {
     return this.client.request<void>({
       method: "PATCH",
       path: encodePath`/customfields/${customFieldId}/values/${valueId}`,

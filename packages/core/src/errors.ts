@@ -38,6 +38,11 @@ export class APIError extends Error {
         return new PermissionError(status, body, message, headers);
       case 404:
         return new NotFoundError(status, body, message, headers);
+      case 409:
+        if (isOutOfCreditsBody(body)) {
+          return new OutOfCreditsError(status, body, message, headers);
+        }
+        return new APIError(status, body, message, headers);
       case 429:
         return new RateLimitError(status, body, message, headers);
       default:
@@ -93,6 +98,45 @@ export class InternalServerError extends APIError {
     super(status, body, message, headers);
     this.name = "InternalServerError";
   }
+}
+
+/** Body of a 409 whose `type` is `NO_MORE_CREDITS`. */
+export interface OutOfCreditsErrorBody {
+  type: "NO_MORE_CREDITS";
+  message: string;
+  statusCode: 409;
+  error?: string;
+  extra?: unknown;
+}
+
+/**
+ * The workspace cannot consume more credits.
+ *
+ * HTTP 409. `type` is `NO_MORE_CREDITS` and `message` is
+ * "Workspace credits are exhausted". A 409 with any other `type` stays
+ * {@link APIError}, including a link or form that already exists.
+ */
+export class OutOfCreditsError extends APIError {
+  static readonly type = "NO_MORE_CREDITS" as const;
+  readonly type = OutOfCreditsError.type;
+  override readonly body: OutOfCreditsErrorBody;
+
+  constructor(status: number, body: OutOfCreditsErrorBody, message: string, headers: Headers) {
+    super(status, body, message, headers);
+    this.name = "OutOfCreditsError";
+    this.body = body;
+  }
+}
+
+function isOutOfCreditsBody(body: unknown): body is OutOfCreditsErrorBody {
+  if (typeof body !== "object" || body === null) {
+    return false;
+  }
+  if (!Object.hasOwn(body, "type") || !Object.hasOwn(body, "message")) {
+    return false;
+  }
+  const record = body as { type: unknown; message: unknown };
+  return record.type === OutOfCreditsError.type && typeof record.message === "string";
 }
 
 export class ConnectionError extends Error {

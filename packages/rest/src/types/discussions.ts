@@ -168,7 +168,8 @@ export interface DiscussionCommentUpdateParams {
   /**
    * Required when the stored comment has mentions. Send the mentions again to
    * keep them, or `[]` to remove them. Omitting this field, or sending `null`,
-   * on a comment that has mentions is 409.
+   * on a comment that has mentions is a 409 whose `type` is not `NO_MORE_CREDITS`.
+   * A 409 with `type` `NO_MORE_CREDITS` means the workspace is out of credits.
    */
   mentions?: DiscussionMentionInput[] | null;
 }
